@@ -1,39 +1,43 @@
-# Streamlit Inference App to Demo
-
 import streamlit as st
-from transformers import MarianTokenizer, MarianMTModel
+from inference import translate
 
-st.set_page_config(page_title="English → isiXhosa Translator")
-
-
-@st.cache_resource
-def load_model(model_path):
-    tokenizer = MarianTokenizer.from_pretrained(model_path)
-    model = MarianMTModel.from_pretrained(model_path)
-    return tokenizer, model
-
-
-st.title("English → isiXhosa Translator")
-st.markdown(
-    "Translate English sentences into isiXhosa using your fine-tuned Transformer model."
+st.set_page_config(
+    page_title="English → isiXhosa Translator", page_icon="🌍", layout="centered"
 )
 
-# model_path = "./en-xh-model"
-model_path = "szinja/english-xhosa-model"
-tokenizer, model = load_model(model_path)
+st.title("🌍 English → isiXhosa Translator")
 
+st.markdown(
+    """
+    Translate English sentences into isiXhosa using a
+    fine-tuned Transformer translation model.
+    """
+)
 
-def translate(text):
-    inputs = tokenizer(text, return_tensors="pt", padding=True, truncation=True)
-    outputs = model.generate(**inputs, max_length=128)
-    return tokenizer.decode(outputs[0], skip_special_tokens=True)
+st.divider()
 
+with st.form("translation_form"):
+    text_input = st.text_area(
+        "Enter English text", placeholder="e.g. How are you today?", height=150
+    )
 
-text_input = st.text_area("Enter English text", height=100)
+    submitted = st.form_submit_button("Translate", use_container_width=True)
 
-if st.button("Translate"):
-    if text_input.strip() != "":
-        xh_translation = translate(text_input)
-        st.success(f"**isiXhosa Translation:**\n\n{xh_translation}")
-    else:
+if submitted:
+    if not text_input.strip():
         st.warning("Please enter some text.")
+
+    else:
+        with st.spinner("Translating..."):
+            try:
+                translation = translate(text_input)
+
+                st.subheader("isiXhosa Translation")
+                st.success(translation)
+
+            except Exception as e:
+                st.error(f"Translation failed: {e}")
+
+st.divider()
+
+st.caption("Powered by a fine-tuned Transformer model hosted on Hugging Face.")
