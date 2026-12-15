@@ -1,8 +1,5 @@
+streamlit
 transformers
-datasets
+torch
 sentencepiece
-sacrebleu
-wandb
-scikit-learn
-numpy
-evaluate
+safetensors
